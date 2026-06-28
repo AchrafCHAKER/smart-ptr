@@ -49,6 +49,47 @@ standard library headers.
 #include <vector>
 ```
 
+## Namespaces
+
+Use `snake_case` for namespace names. Use `PascalCase` for classes and structs.
+
+```cpp
+namespace project_name
+{
+class OrderBook
+{
+};
+}
+```
+
+Prefer one top-level namespace matching the project name. Use nested namespace
+syntax for modules or sub-areas.
+
+```cpp
+namespace project_name::market_data
+{
+class Reader
+{
+};
+}
+```
+
+Do not indent namespace contents. This matches `.clang-format`.
+
+Avoid `using namespace` in header files.
+
+```cpp
+// Avoid in headers
+using namespace std;
+```
+
+In `.cpp` files, prefer explicit names or narrow `using` declarations.
+
+```cpp
+using std::cout;
+using std::string;
+```
+
 ## Naming
 
 Use clear names and keep the same prefix rules across the codebase.
