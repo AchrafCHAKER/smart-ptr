@@ -1,82 +1,125 @@
-# C++ Project Template
+# smart-ptr
 
-Small CMake-based starter for C++ projects.
+A small C++23 project for learning and experimenting with smart pointer
+implementations.
 
-Use this repository as a base for small C++23 command-line projects. It includes
-simple shell helpers for building, running, cleaning generated files, and copying
-the template into a new project folder.
+The repository contains a more complete single-object `UniquePtr` implementation
+and simpler training versions of `UniquePtr`, `SharedPtr`, and `WeakPtr`.
 
 ## Requirements
 
 - CMake 3.20 or newer
 - A C++ compiler with C++23 support
 - Bash-compatible shell
-- Git, if you want to publish the project to GitHub
+- `clang-format`, if you want to apply the repository style automatically
 
-## Layout
+## Project Layout
 
-- `src/` - `.cpp` source files
-- `include/` - project headers
-- `lib/headers.h` - common/precompiled header
-- `build/` - generated CMake build tree
-- `log/` - generated run logs
+- `include/unique_ptr.hpp` - main move-only `UniquePtr<T, Deleter>`
+  implementation
+- `include/training_unique_ptr.hpp` - compact training implementation of a
+  unique pointer
+- `include/training_shared_ptr.hpp` - compact training implementation of shared
+  and weak pointers
+- `src/main.cpp` - simple executable entry point
+- `lib/headers.h` - common precompiled header used by the executable target
+- `CPP_STYLE.md` - project C++ style guide
+- `.clang-format` - formatter configuration
+- `build/` - generated CMake build directory
 
-## Quick Start
+## Build and Run
+
+Use the helper scripts:
 
 ```bash
 ./build.sh
 ./run.sh
+```
+
+Or build and run in one step:
+
+```bash
 ./build_and_run.sh
+```
+
+Clean generated build output:
+
+```bash
 ./clean.sh
 ```
 
-The executable name defaults to the project folder name. Override it when needed:
-
-```bash
-PROJECT_NAME=my_app ./build_and_run.sh
-```
-
-## Create a Project From This Template
-
-```bash
-./create_project.sh my_app ~/dev
-```
-
-Then move into the new project and build it:
-
-```bash
-cd ~/dev/my_app
-./build_and_run.sh
-```
-
-## Use CMake Directly
-
-CMake can also be used directly:
+You can also use CMake directly:
 
 ```bash
 cmake -S . -B build
 cmake --build build
-./build/<project-folder-name>
+./build/smart-ptr
 ```
 
-## GitHub Setup
+## Usage Examples
 
-If this project is newly created and you want to publish it to GitHub, follow the
-steps in [GIT_HELPER.md](GIT_HELPER.md).
+Main `UniquePtr`:
 
-Short version:
+```cpp
+#include "unique_ptr.hpp"
+
+int main()
+{
+    UniquePtr<int> value = makeUnique<int>(42);
+
+    if (value)
+    {
+        return *value;
+    }
+
+    return 0;
+}
+```
+
+Training `SharedPtr` and `WeakPtr`:
+
+```cpp
+#include "training_shared_ptr.hpp"
+
+int main()
+{
+    training::SharedPtr<int> shared(new int(7));
+    training::WeakPtr<int> weak(shared);
+
+    training::SharedPtr<int> locked = weak.lock();
+    return locked ? *locked : 0;
+}
+```
+
+## Implemented Features
+
+`UniquePtr<T, Deleter>`:
+
+- Single-object ownership
+- Move construction and move assignment
+- Deleted copy construction and copy assignment
+- Custom deleter support
+- `release`, `reset`, `swap`, `get`, dereference, and boolean conversion
+- `makeUnique` helper
+
+Training pointers:
+
+- `training::UniquePtr<T>` for the core move-only ownership model
+- `training::SharedPtr<T>` with atomic strong reference counting
+- `training::WeakPtr<T>` with weak reference counting and `lock`
+- `training::makeUnique` and `training::makeShared` helpers
+
+## Style
+
+C++ code follows [CPP_STYLE.md](CPP_STYLE.md). Run `clang-format` before
+committing changes:
 
 ```bash
-git status
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-git push -u origin main
+clang-format -i src/*.cpp include/*.hpp lib/*.h
 ```
-
-Replace `YOUR_USERNAME/YOUR_REPO` with your GitHub repository path.
 
 ## Notes
 
-The build uses C++23, `include/` and `lib/` include paths, common compiler warnings, and `lib/headers.h` as a precompiled header.
+These implementations are for learning and practice. For production C++ code,
+prefer the standard library smart pointers: `std::unique_ptr`, `std::shared_ptr`,
+and `std::weak_ptr`.
