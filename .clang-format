@@ -1,0 +1,61 @@
+#------------------------------------------------------------------------------
+# Base style
+#------------------------------------------------------------------------------
+
+BasedOnStyle: LLVM                        # ✅ Use LLVM as the starting point.
+
+#------------------------------------------------------------------------------
+# Indentation
+#------------------------------------------------------------------------------
+
+IndentWidth: 4                            # ✅ Standard 4-space indentation.
+TabWidth: 4                               # ✅ Display width of a tab.
+UseTab: Never                             # ✅ Always use spaces for indentation.
+
+#------------------------------------------------------------------------------
+# Braces & indentation
+#------------------------------------------------------------------------------
+
+BreakBeforeBraces: Allman                 # ✅ Opening brace on the next line.
+AccessModifierOffset: -4                  # ✅ Align public:, private:, protected: with class.
+
+NamespaceIndentation: None                # ✅ Don't indent namespace contents.
+
+#------------------------------------------------------------------------------
+# Pointer & reference style
+#------------------------------------------------------------------------------
+
+PointerAlignment: Left                    # ✅ int* ptr
+ReferenceAlignment: Left                  # ✅ int& ref
+
+#------------------------------------------------------------------------------
+# Line length
+#------------------------------------------------------------------------------
+
+ColumnLimit: 190                          # ✅ Long enough for modern C++ and finance code.
+
+#------------------------------------------------------------------------------
+# Includes
+#------------------------------------------------------------------------------
+
+SortIncludes: false                       # ✅ Preserve include order.
+
+#------------------------------------------------------------------------------
+# Short functions
+#------------------------------------------------------------------------------
+
+AllowShortFunctionsOnASingleLine: Inline  # ✅ Keep trivial inline member functions
+                                          #    (e.g. getters) on one line only.
+
+#------------------------------------------------------------------------------
+# Constructors
+#------------------------------------------------------------------------------
+
+BreakConstructorInitializers: BeforeColon # ✅ Place ':' on its own continuation line.
+ConstructorInitializerIndentWidth: 4      # ✅ Indent initializer list by 4 spaces.
+
+#------------------------------------------------------------------------------
+# Modern C++
+#------------------------------------------------------------------------------
+
+Cpp11BracedListStyle: true                # ✅ Format C++11 uniform initialization nicely.

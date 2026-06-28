@@ -1,0 +1,34 @@
+# --- Logging helpers ---
+
+# Enable colors only if output is a terminal
+if [[ -t 1 ]]; then
+  RESET="\e[0m"
+  BOLD="\e[1m"
+  DIM="\e[2m"
+
+  GREEN="\e[32m"
+  YELLOW="\e[33m"
+  RED="\e[31m"
+  BLUE="\e[34m"
+else
+  RESET="" BOLD="" DIM=""
+  GREEN="" YELLOW="" RED="" BLUE=""
+fi
+
+info() {
+  printf "%b\n" "${GREEN}${BOLD}[INFO]${RESET} $*"
+}
+
+warning() {
+  printf "%b\n" "${YELLOW}${BOLD}[WARN]${RESET} $*"
+}
+
+error() {
+  printf "%b\n" "${RED}${BOLD}[ERROR]${RESET} $*" >&2
+}
+
+debug() {
+  [[ -n "$DEBUG" ]] || return 0
+  printf "%b\n" "${BLUE}${DIM}[DEBUG]${RESET} $*"
+}
+

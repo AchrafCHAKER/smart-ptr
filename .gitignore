@@ -1,0 +1,9 @@
+build/
+bin/
+obj/
+log/
+out
+CMakeUserPresets.json
+*.gch
+*.o
+*.exe
