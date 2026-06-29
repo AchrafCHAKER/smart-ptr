@@ -7,7 +7,8 @@ namespace training
 
 // Small single-object unique pointer for interviews/training.
 // It demonstrates the core idea: one owner, automatic delete, movable but not copyable.
-template <typename T> class UniquePtr
+template <typename T>
+class UniquePtr
 {
 public:
     constexpr UniquePtr() noexcept = default;
@@ -61,12 +62,14 @@ private:
     T* m_ptr = nullptr;
 };
 
-template <typename T> constexpr void swap(UniquePtr<T>& lhs, UniquePtr<T>& rhs) noexcept
+template <typename T>
+constexpr void swap(UniquePtr<T>& lhs, UniquePtr<T>& rhs) noexcept
 {
     lhs.swap(rhs);
 }
 
-template <typename T, typename... Args> UniquePtr<T> makeUnique(Args&&... args)
+template <typename T, typename... Args>
+UniquePtr<T> makeUnique(Args&&... args)
 {
     return UniquePtr<T>(new T(std::forward<Args>(args)...));
 }

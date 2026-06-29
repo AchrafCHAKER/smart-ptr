@@ -59,3 +59,4 @@ ConstructorInitializerIndentWidth: 4      # ✅ Indent initializer list by 4 spa
 #------------------------------------------------------------------------------
 
 Cpp11BracedListStyle: true                # ✅ Format C++11 uniform initialization nicely.
+AlwaysBreakTemplateDeclarations: Yes      # ✅ Put class/function declarations after templates on the next line.

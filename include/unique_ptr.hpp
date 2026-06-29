@@ -6,7 +6,8 @@
 
 // Default deleter used by UniquePtr<T>.
 // It intentionally mirrors std::default_delete for single objects.
-template <typename T> struct DefaultDeleter
+template <typename T>
+struct DefaultDeleter
 {
     constexpr DefaultDeleter() noexcept = default;
 
@@ -19,7 +20,8 @@ template <typename T> struct DefaultDeleter
 
 // UniquePtr owns one dynamically allocated object.
 // It is move-only: ownership can be transferred, but never copied.
-template <typename T, typename Deleter = DefaultDeleter<T>> class UniquePtr
+template <typename T, typename Deleter = DefaultDeleter<T>>
+class UniquePtr
 {
     static_assert(!std::is_array_v<T>, "UniquePtr<T> manages single objects only; arrays need a separate specialization");
 
@@ -68,9 +70,11 @@ private:
     [[no_unique_address]] deleter_type m_deleter;
 };
 
-template <typename T, typename Deleter> constexpr void swap(UniquePtr<T, Deleter>& lhs, UniquePtr<T, Deleter>& rhs) noexcept(noexcept(lhs.swap(rhs)));
+template <typename T, typename Deleter>
+constexpr void swap(UniquePtr<T, Deleter>& lhs, UniquePtr<T, Deleter>& rhs) noexcept(noexcept(lhs.swap(rhs)));
 
-template <typename T, typename... Args> UniquePtr<T> makeUnique(Args&&... args);
+template <typename T, typename... Args>
+UniquePtr<T> makeUnique(Args&&... args);
 
 template <typename T>
 template <typename U>
@@ -79,7 +83,8 @@ constexpr DefaultDeleter<T>::DefaultDeleter(DefaultDeleter<U> const&) noexcept
 {
 }
 
-template <typename T> void DefaultDeleter<T>::operator()(T* ptr) const noexcept
+template <typename T>
+void DefaultDeleter<T>::operator()(T* ptr) const noexcept
 {
     // Deleting an incomplete type is almost always a bug; std implementations
     // commonly guard this at compile time too.
@@ -87,22 +92,38 @@ template <typename T> void DefaultDeleter<T>::operator()(T* ptr) const noexcept
     delete ptr;
 }
 
-template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>::UniquePtr() noexcept : m_ptr(nullptr), m_deleter() {}
+template <typename T, typename Deleter>
+constexpr UniquePtr<T, Deleter>::UniquePtr() noexcept : m_ptr(nullptr), m_deleter()
+{
+}
 
-template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>::UniquePtr(std::nullptr_t) noexcept : UniquePtr() {}
+template <typename T, typename Deleter>
+constexpr UniquePtr<T, Deleter>::UniquePtr(std::nullptr_t) noexcept : UniquePtr()
+{
+}
 
-template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>::UniquePtr(pointer ptr) noexcept : m_ptr(ptr), m_deleter() {}
+template <typename T, typename Deleter>
+constexpr UniquePtr<T, Deleter>::UniquePtr(pointer ptr) noexcept : m_ptr(ptr), m_deleter()
+{
+}
 
-template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>::UniquePtr(pointer ptr, deleter_type const& deleter) noexcept : m_ptr(ptr), m_deleter(deleter) {}
+template <typename T, typename Deleter>
+constexpr UniquePtr<T, Deleter>::UniquePtr(pointer ptr, deleter_type const& deleter) noexcept : m_ptr(ptr), m_deleter(deleter)
+{
+}
 
-template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>::UniquePtr(pointer ptr, deleter_type&& deleter) noexcept : m_ptr(ptr), m_deleter(std::move(deleter)) {}
+template <typename T, typename Deleter>
+constexpr UniquePtr<T, Deleter>::UniquePtr(pointer ptr, deleter_type&& deleter) noexcept : m_ptr(ptr), m_deleter(std::move(deleter))
+{
+}
 
 template <typename T, typename Deleter>
 constexpr UniquePtr<T, Deleter>::UniquePtr(UniquePtr&& other) noexcept(std::is_nothrow_move_constructible_v<deleter_type>) : m_ptr(other.release()), m_deleter(std::move(other.m_deleter))
 {
 }
 
-template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>& UniquePtr<T, Deleter>::operator=(UniquePtr&& other) noexcept(std::is_nothrow_move_assignable_v<deleter_type>)
+template <typename T, typename Deleter>
+constexpr UniquePtr<T, Deleter>& UniquePtr<T, Deleter>::operator=(UniquePtr&& other) noexcept(std::is_nothrow_move_assignable_v<deleter_type>)
 {
     if (this != &other)
     {
@@ -113,55 +134,65 @@ template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>& UniqueP
     return *this;
 }
 
-template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>& UniquePtr<T, Deleter>::operator=(std::nullptr_t) noexcept
+template <typename T, typename Deleter>
+constexpr UniquePtr<T, Deleter>& UniquePtr<T, Deleter>::operator=(std::nullptr_t) noexcept
 {
     reset();
     return *this;
 }
 
-template <typename T, typename Deleter> UniquePtr<T, Deleter>::~UniquePtr() noexcept
+template <typename T, typename Deleter>
+UniquePtr<T, Deleter>::~UniquePtr() noexcept
 {
     reset();
 }
 
-template <typename T, typename Deleter> constexpr typename UniquePtr<T, Deleter>::element_type& UniquePtr<T, Deleter>::operator*() const noexcept
+template <typename T, typename Deleter>
+constexpr typename UniquePtr<T, Deleter>::element_type& UniquePtr<T, Deleter>::operator*() const noexcept
 {
     return *m_ptr;
 }
 
-template <typename T, typename Deleter> constexpr typename UniquePtr<T, Deleter>::pointer UniquePtr<T, Deleter>::operator->() const noexcept
+template <typename T, typename Deleter>
+constexpr typename UniquePtr<T, Deleter>::pointer UniquePtr<T, Deleter>::operator->() const noexcept
 {
     return m_ptr;
 }
 
-template <typename T, typename Deleter> constexpr typename UniquePtr<T, Deleter>::pointer UniquePtr<T, Deleter>::get() const noexcept
+template <typename T, typename Deleter>
+constexpr typename UniquePtr<T, Deleter>::pointer UniquePtr<T, Deleter>::get() const noexcept
 {
     return m_ptr;
 }
 
-template <typename T, typename Deleter> constexpr typename UniquePtr<T, Deleter>::deleter_type& UniquePtr<T, Deleter>::getDeleter() noexcept
+template <typename T, typename Deleter>
+constexpr typename UniquePtr<T, Deleter>::deleter_type& UniquePtr<T, Deleter>::getDeleter() noexcept
 {
     return m_deleter;
 }
 
-template <typename T, typename Deleter> constexpr typename UniquePtr<T, Deleter>::deleter_type const& UniquePtr<T, Deleter>::getDeleter() const noexcept
+template <typename T, typename Deleter>
+constexpr typename UniquePtr<T, Deleter>::deleter_type const& UniquePtr<T, Deleter>::getDeleter() const noexcept
 {
     return m_deleter;
 }
 
-template <typename T, typename Deleter> constexpr UniquePtr<T, Deleter>::operator bool() const noexcept
+template <typename T, typename Deleter>
+constexpr UniquePtr<T, Deleter>::operator bool() const noexcept
 {
     return m_ptr != nullptr;
 }
 
-template <typename T, typename Deleter> constexpr typename UniquePtr<T, Deleter>::pointer UniquePtr<T, Deleter>::release() noexcept
+template <typename T, typename Deleter>
+constexpr typename UniquePtr<T, Deleter>::pointer UniquePtr<T, Deleter>::release() noexcept
 {
     pointer old_ptr = m_ptr;
     m_ptr = nullptr;
     return old_ptr;
 }
 
-template <typename T, typename Deleter> constexpr void UniquePtr<T, Deleter>::reset(pointer new_ptr) noexcept
+template <typename T, typename Deleter>
+constexpr void UniquePtr<T, Deleter>::reset(pointer new_ptr) noexcept
 {
     pointer old_ptr = m_ptr;
     m_ptr = new_ptr;
@@ -172,19 +203,22 @@ template <typename T, typename Deleter> constexpr void UniquePtr<T, Deleter>::re
     }
 }
 
-template <typename T, typename Deleter> constexpr void UniquePtr<T, Deleter>::swap(UniquePtr& other) noexcept(std::is_nothrow_swappable_v<deleter_type>)
+template <typename T, typename Deleter>
+constexpr void UniquePtr<T, Deleter>::swap(UniquePtr& other) noexcept(std::is_nothrow_swappable_v<deleter_type>)
 {
     using std::swap;
     swap(m_ptr, other.m_ptr);
     swap(m_deleter, other.m_deleter);
 }
 
-template <typename T, typename Deleter> constexpr void swap(UniquePtr<T, Deleter>& lhs, UniquePtr<T, Deleter>& rhs) noexcept(noexcept(lhs.swap(rhs)))
+template <typename T, typename Deleter>
+constexpr void swap(UniquePtr<T, Deleter>& lhs, UniquePtr<T, Deleter>& rhs) noexcept(noexcept(lhs.swap(rhs)))
 {
     lhs.swap(rhs);
 }
 
-template <typename T, typename... Args> UniquePtr<T> makeUnique(Args&&... args)
+template <typename T, typename... Args>
+UniquePtr<T> makeUnique(Args&&... args)
 {
     return UniquePtr<T>(new T(std::forward<Args>(args)...));
 }

@@ -7,12 +7,17 @@
 namespace training
 {
 
-template <typename T> class WeakPtr;
+template <typename T>
+class WeakPtr;
 
 namespace detail
 {
 
-template <typename T> struct ControlBlock
+// Shared state used by SharedPtr and WeakPtr instances that refer to the same
+// object. The object is destroyed when the strong count reaches zero; the
+// control block itself remains alive until both strong and weak counts are zero.
+template <typename T>
+struct ControlBlock
 {
     std::atomic<std::size_t> m_strong_count{1};
     std::atomic<std::size_t> m_weak_count{0};
@@ -20,11 +25,20 @@ template <typename T> struct ControlBlock
 
 } // namespace detail
 
-template <typename T> class SharedPtr
+// Minimal training implementation of shared ownership for a single object.
+//
+// This class models the core idea behind std::shared_ptr: copies share the same
+// raw pointer and control block, and the last owning SharedPtr deletes the
+// managed object. It intentionally keeps the feature set small for learning.
+template <typename T>
+class SharedPtr
 {
 public:
     SharedPtr() noexcept = default;
 
+    // Takes ownership of a raw pointer and creates the first strong reference.
+    // If control-block allocation fails, the raw pointer is deleted so ownership
+    // is not leaked.
     explicit SharedPtr(T* ptr) : m_ptr(ptr)
     {
         if (m_ptr)
@@ -128,8 +142,12 @@ public:
 private:
     friend class WeakPtr<T>;
 
+    // Used by WeakPtr::lock() after it has successfully incremented the strong
+    // count. The constructor does not increment again.
     SharedPtr(T* ptr, detail::ControlBlock<T>* control) noexcept : m_ptr(ptr), m_control(control) {}
 
+    // Delete the control block only after the managed object is gone and no weak
+    // observers still need the counters.
     static void releaseControl(detail::ControlBlock<T>* control) noexcept
     {
         if (!control)
@@ -151,6 +169,8 @@ private:
         }
     }
 
+    // Drop one strong reference. The final strong owner destroys the managed
+    // object, then possibly the control block if no WeakPtr remains.
     void release() noexcept
     {
         if (!m_control)
@@ -175,7 +195,13 @@ private:
     detail::ControlBlock<T>* m_control = nullptr;
 };
 
-template <typename T> class WeakPtr
+// Minimal non-owning observer for a SharedPtr-managed object.
+//
+// A WeakPtr keeps the control block alive without keeping the object alive.
+// Call lock() to try to create a SharedPtr; it returns an empty SharedPtr once
+// the last strong owner has released the object.
+template <typename T>
+class WeakPtr
 {
 public:
     WeakPtr() noexcept = default;
@@ -234,6 +260,8 @@ public:
 
     SharedPtr<T> lock() const noexcept
     {
+        // The strong count can change concurrently. Increment it only while it
+        // is non-zero; otherwise the object has already been destroyed.
         if (!m_control)
         {
             return SharedPtr<T>();
@@ -273,6 +301,8 @@ private:
         }
     }
 
+    // Drop one weak reference. The final weak observer deletes the control block
+    // only if there are no strong owners left.
     void release() noexcept
     {
         if (!m_control)
@@ -295,7 +325,8 @@ private:
     detail::ControlBlock<T>* m_control = nullptr;
 };
 
-template <typename T, typename... Args> SharedPtr<T> makeShared(Args&&... args)
+template <typename T, typename... Args>
+SharedPtr<T> makeShared(Args&&... args)
 {
     return SharedPtr<T>(new T(std::forward<Args>(args)...));
 }
