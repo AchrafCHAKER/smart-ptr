@@ -6,7 +6,7 @@ namespace training
 {
 
 // Small single-object unique pointer for interviews/training.
-// It demonstrates the core idea: one owner, automatic delete, movable but not copyable.
+// It demonstrates the core idea:one o wner, automatic delete, movable but not copyable.
 template <typename T>
 class UniquePtr
 {

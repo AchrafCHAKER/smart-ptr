@@ -16,7 +16,6 @@ namespace detail
 // Shared state used by SharedPtr and WeakPtr instances that refer to the same
 // object. The object is destroyed when the strong count reaches zero; the
 // control block itself remains alive until both strong and weak counts are zero.
-template <typename T>
 struct ControlBlock
 {
     std::atomic<std::size_t> m_strong_count{1};
@@ -45,7 +44,7 @@ public:
         {
             try
             {
-                m_control = new detail::ControlBlock<T>();
+                m_control = new detail::ControlBlock();
             }
             catch (...)
             {
@@ -114,12 +113,12 @@ public:
 
     void reset(T* ptr)
     {
-        detail::ControlBlock<T>* control = nullptr;
+        detail::ControlBlock* control = nullptr;
         if (ptr)
         {
             try
             {
-                control = new detail::ControlBlock<T>();
+                control = new detail::ControlBlock();
             }
             catch (...)
             {
@@ -144,11 +143,11 @@ private:
 
     // Used by WeakPtr::lock() after it has successfully incremented the strong
     // count. The constructor does not increment again.
-    SharedPtr(T* ptr, detail::ControlBlock<T>* control) noexcept : m_ptr(ptr), m_control(control) {}
+    SharedPtr(T* ptr, detail::ControlBlock* control) noexcept : m_ptr(ptr), m_control(control) {}
 
     // Delete the control block only after the managed object is gone and no weak
     // observers still need the counters.
-    static void releaseControl(detail::ControlBlock<T>* control) noexcept
+    static void releaseControl(detail::ControlBlock* control) noexcept
     {
         if (!control)
         {
@@ -178,7 +177,7 @@ private:
             return;
         }
 
-        detail::ControlBlock<T>* control = m_control;
+        detail::ControlBlock* control = m_control;
         T* ptr = m_ptr;
 
         m_ptr = nullptr;
@@ -192,7 +191,7 @@ private:
     }
 
     T* m_ptr = nullptr;
-    detail::ControlBlock<T>* m_control = nullptr;
+    detail::ControlBlock* m_control = nullptr;
 };
 
 // Minimal non-owning observer for a SharedPtr-managed object.
@@ -310,7 +309,7 @@ private:
             return;
         }
 
-        detail::ControlBlock<T>* control = m_control;
+        detail::ControlBlock* control = m_control;
 
         m_ptr = nullptr;
         m_control = nullptr;
@@ -322,7 +321,7 @@ private:
     }
 
     T* m_ptr = nullptr;
-    detail::ControlBlock<T>* m_control = nullptr;
+    detail::ControlBlock* m_control = nullptr;
 };
 
 template <typename T, typename... Args>
